@@ -1,8 +1,8 @@
 // =========================================================================
 // KONFIGURASI SUPABASE - OSIM MTs Al-Muttaqiin
 // =========================================================================
-const SUPABASE_URL = 'GANTI_DENGAN_PROJECT_URL_SUPABASE_ANDA';
-const SUPABASE_ANON_KEY = 'GANTI_DENGAN_ANON_PUBLIC_KEY_SUPABASE_ANDA';
+const SUPABASE_URL = 'https://egvliflyjtczojhmwroa.supabase.co/rest/v1/';
+const SUPABASE_ANON_KEY = 'sb_publishable_ZV2QBuuobbF8hO3QQbX1wQ_mMQTMjpl';
 
 // Inisialisasi Client Supabase (menggunakan library global dari CDN)
 const db = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
