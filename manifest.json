@@ -1,0 +1,22 @@
+{
+  "name": "OSIM MTs Al-Muttaqiin",
+  "short_name": "OSIM MTs",
+  "description": "Portal E-KTA Digital & Sertifikat Resmi OSIM MTsS Al-Muttaqiin",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f0fdfa",
+  "theme_color": "#0f766e",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "LOGO.jpeg",
+      "sizes": "192x192",
+      "type": "image/jpeg"
+    },
+    {
+      "src": "LOGO.jpeg",
+      "sizes": "512x512",
+      "type": "image/jpeg"
+    }
+  ]
+}
