@@ -1,7 +1,7 @@
 // =========================================================================
 // KONFIGURASI SUPABASE - OSIM MTs Al-Muttaqiin
 // =========================================================================
-const SUPABASE_URL = 'https://egvliflyjtczojhmwroa.supabase.co/rest/v1/';
+const SUPABASE_URL = 'https://egvliflyjtczojhmwroa.supabase.co';
 const SUPABASE_ANON_KEY = 'sb_publishable_ZV2QBuuobbF8hO3QQbX1wQ_mMQTMjpl';
 
 // Inisialisasi Client Supabase (menggunakan library global dari CDN)
