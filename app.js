@@ -122,7 +122,8 @@ async function handlePublicVerify(kode) {
         <div class="flex justify-between"><span class="text-slate-500">Kelas</span><span class="font-semibold text-slate-800">${data.kelas || '-'}</span></div>
         <div class="flex justify-between"><span class="text-slate-500">Kategori</span><span class="font-semibold text-slate-800">${data.kategori_role}</span></div>
         <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold text-slate-800">${data.osim_periods?.nama_periode || '-'}</span></div>
-        <div class="flex justify-between"><span class="text-slate-500">Status Sertifikat</span><span class="font-semibold ${data.acc_sertifikat_kepsek ? 'text-emerald-600' : 'text-slate-400'}">${data.acc_sertifikat_kepsek ? 'Di-ACC Kepsek' : 'Belum ACC'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Disetujui Pembina</span><span class="font-semibold ${isSah ? 'text-emerald-600' : 'text-amber-600'}">${isSah ? '✓ Disetujui' : 'Pending'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Disahkan Kepsek</span><span class="font-semibold ${data.acc_sertifikat_kepsek ? 'text-emerald-600' : 'text-slate-400'}">${data.acc_sertifikat_kepsek ? '✓ Di-ACC Kepsek' : 'Belum ACC'}</span></div>
       </div>
       <a href="index.html" class="inline-block mt-6 w-full py-2.5 bg-teal-700 text-white rounded-xl text-sm font-semibold hover:bg-teal-800">Masuk ke Aplikasi</a>
     </div>`;
@@ -545,10 +546,11 @@ async function loadMemberDashboard() {
     const fotoEl = document.getElementById('ekta-foto');
     if (u.foto_url) fotoEl.src = u.foto_url;
 
-    // Generate QR Code Verifikasi (Format PNG langsung agar 100% muncul di PDF)
+    // Generate QR Code Verifikasi untuk tampilan layar E-KTA (offline via QRCode.js)
     const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
     const qrBox = document.getElementById('ekta-qrcode');
-    qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=0f766e&data=${encodeURIComponent(verifyUrl)}" crossorigin="anonymous" style="width:72px;height:72px;display:block;" alt="QR Code" />`;
+    qrBox.innerHTML = '';
+    new QRCode(qrBox, { text: verifyUrl, width: 72, height: 72, colorDark: '#0f766e', colorLight: '#ffffff' });
   } else {
     ktaSection.classList.add('opacity-50', 'pointer-events-none');
   }
@@ -596,14 +598,14 @@ function prepareCertificateCanvas() {
   const u = APP_STATE.user;
   const s = APP_STATE.settings || {};
 
-  // Format Tanggal Indonesia (Contoh: Besitang, 1 Januari 2027)
+  // Format Tanggal Indonesia
   const tglTerbit = new Date().toLocaleDateString('id-ID', {
     day: 'numeric',
     month: 'long',
     year: 'numeric'
   });
 
-  // Format Nomor Sertifikat Otomatis dari kode unik anggota
+  // Format Nomor Sertifikat Otomatis
   const tahun = new Date().getFullYear();
   const shortCode = (u.kode_unik || '001').split('-').pop();
   const noSertifikat = `${shortCode}/OSIM-MTs/AM/${tahun}`;
@@ -621,29 +623,43 @@ function prepareCertificateCanvas() {
   if (s.logo_url) {
     document.getElementById('cert-logo').src = s.logo_url;
   }
-  if (s.ttd_kepsek_url) {
-    document.getElementById('cert-ttd-kepsek').src = s.ttd_kepsek_url;
-    document.getElementById('cert-ttd-kepsek').classList.remove('hidden');
-  }
-  if (s.ttd_pembina_url) {
-    document.getElementById('cert-ttd-pembina').src = s.ttd_pembina_url;
-    document.getElementById('cert-ttd-pembina').classList.remove('hidden');
-  }
-
-  // Generate QR Code Verifikasi (Format PNG langsung agar 100% muncul di PDF)
-  const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
-  const qrCert = document.getElementById('cert-qrcode');
-  qrCert.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=134e4a&data=${encodeURIComponent(verifyUrl)}" crossorigin="anonymous" style="width:64px;height:64px;display:block;" alt="QR Code" />`;
 }
 
-// --- GENERATOR UNDUH PDF: SERTIFIKAT (A4 LANDSCAPE) ---
+// --- HELPER: Buat QR Code DataURL (Base64 PNG) tanpa bergantung server luar ---
+function generateQRDataURL(text, size = 250, color = '#0f766e') {
+  return new Promise((resolve) => {
+    const tempDiv = document.createElement('div');
+    tempDiv.style.position = 'fixed';
+    tempDiv.style.left = '-9999px';
+    document.body.appendChild(tempDiv);
+
+    new QRCode(tempDiv, {
+      text: text,
+      width: size,
+      height: size,
+      colorDark: color,
+      colorLight: '#ffffff'
+    });
+
+    setTimeout(() => {
+      const canvas = tempDiv.querySelector('canvas');
+      const dataUrl = canvas ? canvas.toDataURL('image/png') : null;
+      document.body.removeChild(tempDiv);
+      resolve(dataUrl);
+    }, 150);
+  });
+}
+
+// --- GENERATOR UNDUH PDF: SERTIFIKAT (A4 LANDSCAPE) DENGAN 2 TTE QR CODE ---
 async function downloadCertAsPDF(filename = 'Sertifikat-OSIM.pdf') {
   const el = document.getElementById('cert-render-area');
   if (!el) return;
   showToast('Menyiapkan PDF Sertifikat...', 'info');
 
   try {
-    await new Promise(r => setTimeout(r, 300));
+    const u = APP_STATE.user;
+    const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
+    const qrDataUrl = await generateQRDataURL(verifyUrl, 250, '#134e4a');
 
     const canvas = await html2canvas(el, {
       scale: 2.5,
@@ -654,15 +670,30 @@ async function downloadCertAsPDF(filename = 'Sertifikat-OSIM.pdf') {
 
     const imgData = canvas.toDataURL('image/jpeg', 0.98);
     const { jsPDF } = window.jspdf;
-    const pdf = new jsPDF({
-      orientation: 'landscape',
-      unit: 'mm',
-      format: 'a4'
-    });
+    const pdf = new jsPDF({ orientation: 'landscape', unit: 'mm', format: 'a4' });
 
-    const pdfWidth = pdf.internal.pageSize.getWidth();
-    const pdfHeight = pdf.internal.pageSize.getHeight();
+    const pdfWidth = pdf.internal.pageSize.getWidth();   // 297 mm
+    const pdfHeight = pdf.internal.pageSize.getHeight(); // 210 mm
     pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+
+    // Tempel 2 QR Code TTE langsung di atas nama pejabat
+    if (qrDataUrl) {
+      const qrSize = 22; // 22x22 mm
+      const qrY = pdfHeight - 46;
+
+      // QR Code Kiri (Pembina OSIM)
+      const leftX = 52;
+      pdf.setFillColor(255, 255, 255);
+      pdf.roundedRect(leftX - 1, qrY - 1, qrSize + 2, qrSize + 2, 1.5, 1.5, 'F');
+      pdf.addImage(qrDataUrl, 'PNG', leftX, qrY, qrSize, qrSize);
+
+      // QR Code Kanan (Kepala Madrasah)
+      const rightX = pdfWidth - 52 - qrSize;
+      pdf.setFillColor(255, 255, 255);
+      pdf.roundedRect(rightX - 1, qrY - 1, qrSize + 2, qrSize + 2, 1.5, 1.5, 'F');
+      pdf.addImage(qrDataUrl, 'PNG', rightX, qrY, qrSize, qrSize);
+    }
+
     pdf.save(filename);
     showToast('Sertifikat PDF berhasil diunduh!');
   } catch (err) {
@@ -677,7 +708,13 @@ async function downloadEKTAAsPDF(filename = 'EKTA-OSIM.pdf') {
   showToast('Menyiapkan PDF E-KTA...', 'info');
 
   try {
-    await new Promise(r => setTimeout(r, 300));
+    const u = APP_STATE.user;
+    const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
+    const qrDataUrl = await generateQRDataURL(verifyUrl, 250, '#0f766e');
+
+    // Sembunyikan sementara kotak QR HTML agar tidak dobel
+    const qrBox = document.getElementById('ekta-qrcode');
+    if (qrBox) qrBox.style.visibility = 'hidden';
 
     const canvas = await html2canvas(el, {
       scale: 3,
@@ -686,11 +723,11 @@ async function downloadEKTAAsPDF(filename = 'EKTA-OSIM.pdf') {
       logging: false
     });
 
+    if (qrBox) qrBox.style.visibility = 'visible';
+
     const imgData = canvas.toDataURL('image/png');
     const { jsPDF } = window.jspdf;
-    const imgWidth = canvas.width;
-    const imgHeight = canvas.height;
-    const ratio = imgHeight / imgWidth;
+    const ratio = canvas.height / canvas.width;
 
     const cardWidth = 85.6; // Standar lebar kartu ID / ATM (mm)
     const cardHeight = cardWidth * ratio;
@@ -702,6 +739,17 @@ async function downloadEKTAAsPDF(filename = 'EKTA-OSIM.pdf') {
     });
 
     pdf.addImage(imgData, 'PNG', 5, 5, cardWidth, cardHeight);
+
+    // Tempel QR Code langsung di pojok kanan bawah E-KTA
+    if (qrDataUrl) {
+      const qrSize = 15;
+      const qrX = 5 + cardWidth - qrSize - 4.5;
+      const qrY = 5 + cardHeight - qrSize - 3.5;
+      pdf.setFillColor(255, 255, 255);
+      pdf.roundedRect(qrX - 1, qrY - 1, qrSize + 2, qrSize + 2, 1.5, 1.5, 'F');
+      pdf.addImage(qrDataUrl, 'PNG', qrX, qrY, qrSize, qrSize);
+    }
+
     pdf.save(filename);
     showToast('E-KTA PDF berhasil diunduh!');
   } catch (err) {
