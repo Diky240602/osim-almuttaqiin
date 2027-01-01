@@ -26,6 +26,9 @@
   <!-- html2canvas via CDN (Generator E-KTA & Sertifikat PNG) -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
+  <!-- jsPDF via CDN (Generator PDF Sertifikat & E-KTA) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+
   <style>
     @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -312,7 +315,7 @@
       <div id="section-ekta" class="space-y-3">
         <div class="flex items-center justify-between">
           <h3 class="font-bold text-sm text-slate-800">Kartu Tanda Anggota (E-KTA)</h3>
-          <button onclick="downloadElementAsPNG('ekta-render-area', 'EKTA-OSIM.png')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800">⬇ Unduh PNG</button>
+          <button onclick="downloadEKTAAsPDF('EKTA-OSIM.pdf')" class="px-3 py-1.5 rounded-lg bg-teal-700 text-white text-xs font-bold hover:bg-teal-800">⬇ Unduh PDF</button>
         </div>
 
         <!-- AREA RENDER E-KTA -->
