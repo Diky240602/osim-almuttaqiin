@@ -568,7 +568,7 @@ async function loadMemberDashboard() {
     prepareCertificateCanvas();
     certArea.innerHTML = `
       <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-800 mb-3">✓ Sertifikat Resmi sudah terbuka! Klik tombol di bawah untuk mengunduh.</div>
-      <button onclick="downloadElementAsPNG('cert-render-area', 'Sertifikat-OSIM-${u.kode_unik}.png')" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-sm rounded-xl shadow hover:bg-emerald-700">⬇ Unduh Sertifikat Resmi (PNG)</button>`;
+      <button onclick="downloadCertAsPDF('Sertifikat-OSIM-${u.kode_unik}.pdf')" class="w-full py-2.5 bg-emerald-600 text-white font-bold text-sm rounded-xl shadow hover:bg-emerald-700">⬇ Unduh Sertifikat Resmi (PDF)</button>`;
   }
 
   // Render Pengumuman
@@ -637,19 +637,96 @@ function prepareCertificateCanvas() {
   new QRCode(qrCert, { text: verifyUrl, width: 64, height: 64, colorDark: '#134e4a', colorLight: '#ffffff' });
 }
 
-// --- GENERATOR UNDUH PNG (E-KTA & SERTIFIKAT) ---
-async function downloadElementAsPNG(elementId, filename) {
-  const el = document.getElementById(elementId);
+// --- HELPER: Ubah <canvas> QR Code menjadi <img> agar tidak hilang saat di-export ---
+function lockQRCodesAsImages(container) {
+  const canvases = container.querySelectorAll('canvas');
+  canvases.forEach(canvas => {
+    try {
+      const dataUrl = canvas.toDataURL('image/png');
+      const img = document.createElement('img');
+      img.src = dataUrl;
+      img.style.width = canvas.style.width || canvas.width + 'px';
+      img.style.height = canvas.style.height || canvas.height + 'px';
+      img.className = canvas.className;
+      canvas.parentNode.replaceChild(img, canvas);
+    } catch (e) {
+      console.warn('Gagal konversi QR canvas:', e);
+    }
+  });
+}
+
+// --- GENERATOR UNDUH PDF: SERTIFIKAT (A4 LANDSCAPE) ---
+async function downloadCertAsPDF(filename = 'Sertifikat-OSIM.pdf') {
+  const el = document.getElementById('cert-render-area');
   if (!el) return;
-  showToast('Menyiapkan file gambar...', 'info');
+  showToast('Menyiapkan PDF Sertifikat...', 'info');
+
   try {
-    const canvas = await html2canvas(el, { scale: 3, useCORS: true, backgroundColor: '#ffffff' });
-    const link = document.createElement('a');
-    link.download = filename;
-    link.href = canvas.toDataURL('image/png');
-    link.click();
-    showToast('File berhasil diunduh!');
+    // Pastikan QR code sudah terkonversi jadi gambar solid
+    lockQRCodesAsImages(el);
+    await new Promise(r => setTimeout(r, 250));
+
+    const canvas = await html2canvas(el, {
+      scale: 2.5,
+      useCORS: true,
+      backgroundColor: '#ffffff',
+      logging: false
+    });
+
+    const imgData = canvas.toDataURL('image/jpeg', 0.98);
+    const { jsPDF } = window.jspdf;
+    const pdf = new jsPDF({
+      orientation: 'landscape',
+      unit: 'mm',
+      format: 'a4'
+    });
+
+    const pdfWidth = pdf.internal.pageSize.getWidth();
+    const pdfHeight = pdf.internal.pageSize.getHeight();
+    pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
+    pdf.save(filename);
+    showToast('Sertifikat PDF berhasil diunduh!');
   } catch (err) {
-    showToast('Gagal membuat gambar: ' + err.message, 'error');
+    showToast('Gagal membuat PDF: ' + err.message, 'error');
+  }
+}
+
+// --- GENERATOR UNDUH PDF: E-KTA (UKURAN KARTU) ---
+async function downloadEKTAAsPDF(filename = 'EKTA-OSIM.pdf') {
+  const el = document.getElementById('ekta-render-area');
+  if (!el) return;
+  showToast('Menyiapkan PDF E-KTA...', 'info');
+
+  try {
+    lockQRCodesAsImages(el);
+    await new Promise(r => setTimeout(r, 200));
+
+    const canvas = await html2canvas(el, {
+      scale: 3,
+      useCORS: true,
+      backgroundColor: '#0f766e',
+      logging: false
+    });
+
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+    const imgWidth = canvas.width;
+    const imgHeight = canvas.height;
+    const ratio = imgHeight / imgWidth;
+
+    const cardWidth = 85.6; // Standar lebar kartu ID / ATM (mm)
+    const cardHeight = cardWidth * ratio;
+
+    const pdf = new jsPDF({
+      orientation: cardWidth > cardHeight ? 'landscape' : 'portrait',
+      unit: 'mm',
+      format: [cardWidth + 10, cardHeight + 10]
+    });
+
+    pdf.addImage(imgData, 'PNG', 5, 5, cardWidth, cardHeight);
+    pdf.save(filename);
+    showToast('E-KTA PDF berhasil diunduh!');
+  } catch (err) {
+    showToast('Gagal membuat PDF: ' + err.message, 'error');
   }
 }
