@@ -123,7 +123,7 @@ async function handlePublicVerify(kode) {
         <div class="flex justify-between"><span class="text-slate-500">Kategori</span><span class="font-semibold text-slate-800">${data.kategori_role}</span></div>
         <div class="flex justify-between"><span class="text-slate-500">Periode</span><span class="font-semibold text-slate-800">${data.osim_periods?.nama_periode || '-'}</span></div>
         <div class="flex justify-between"><span class="text-slate-500">Disetujui Pembina</span><span class="font-semibold ${isSah ? 'text-emerald-600' : 'text-amber-600'}">${isSah ? '✓ Disetujui' : 'Pending'}</span></div>
-        <div class="flex justify-between"><span class="text-slate-500">Disahkan Kepsek</span><span class="font-semibold ${data.acc_sertifikat_kepsek ? 'text-emerald-600' : 'text-slate-400'}">${data.acc_sertifikat_kepsek ? '✓ Di-ACC Kepsek' : 'Belum ACC'}</span></div>
+        <div class="flex justify-between"><span class="text-slate-500">Disahkan KAMAD</span><span class="font-semibold ${data.acc_sertifikat_kepsek ? 'text-emerald-600' : 'text-slate-400'}">${data.acc_sertifikat_kepsek ? '✓ Di-ACC KAMAD' : 'Belum ACC'}</span></div>
       </div>
       <a href="index.html" class="inline-block mt-6 w-full py-2.5 bg-teal-700 text-white rounded-xl text-sm font-semibold hover:bg-teal-800">Masuk ke Aplikasi</a>
     </div>`;
@@ -287,7 +287,7 @@ function renderAdminMembers(list) {
           <p class="text-[11px] text-slate-500 font-mono mt-0.5">User: <b>${m.username}</b></p>
           <div class="flex gap-1.5 mt-1">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.status_verifikasi === 'AKTIF' ? 'bg-emerald-100 text-emerald-700' : m.status_verifikasi === 'PENDING' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}">${m.status_verifikasi}</span>
-            ${m.acc_sertifikat_kepsek ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">ACC Kepsek</span>` : ''}
+            ${m.acc_sertifikat_kepsek ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">ACC KAMAD</span>` : ''}
           </div>
         </div>
       </div>
@@ -558,7 +558,7 @@ async function loadMemberDashboard() {
   // Render Status Sertifikat
   const certArea = document.getElementById('cert-action-area');
   if (!u.acc_sertifikat_kepsek) {
-    certArea.innerHTML = `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">⏳ Menunggu persetujuan (ACC) dari Kepala Madrasah untuk membuka klaim sertifikat.</div>`;
+    certArea.innerHTML = `<div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-xs text-amber-800">⏳ Menunggu persetujuan (ACC) dari KAMAD (Kepala Madrasah) untuk membuka klaim sertifikat.</div>`;
   } else if (!u.sudah_klaim_sertifikat) {
     certArea.innerHTML = `
       <form onsubmit="handleClaimCert(event)" class="flex gap-2">
