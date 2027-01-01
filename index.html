@@ -210,7 +210,7 @@
       <!-- Panel: Pengaturan & Upload Aset -->
       <div id="admin-panel-settings" class="admin-tab-panel hidden">
         <form onsubmit="handleSaveSettings(event)" class="bg-white rounded-2xl p-4 border border-slate-200 space-y-3">
-          <p class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">Identitas Madrasah & Tanda Tangan Digital</p>
+          <p class="text-sm font-bold text-slate-800 border-b border-slate-100 pb-2">Identitas Madrasah & Logo Resmi</p>
           <div>
             <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Madrasah</label>
             <input id="set-madrasah" type="text" class="w-full px-3 py-2 text-xs border border-slate-300 rounded-xl" />
@@ -238,14 +238,11 @@
               <label class="block text-xs font-semibold text-slate-600 mb-1">Upload Logo Madrasah (PNG Transparan)</label>
               <input id="set-logo" type="file" accept="image/*" class="text-xs text-slate-500" />
             </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Upload TTD Kepala Madrasah (PNG)</label>
-              <input id="set-ttd-kepsek" type="file" accept="image/*" class="text-xs text-slate-500" />
-            </div>
-            <div>
-              <label class="block text-xs font-semibold text-slate-600 mb-1">Upload TTD Pembina OSIM (PNG)</label>
-              <input id="set-ttd-pembina" type="file" accept="image/*" class="text-xs text-slate-500" />
-            </div>
+            <p class="text-[11px] text-teal-700 bg-teal-50 p-2 rounded-lg border border-teal-100">
+              ℹ️ Sertifikat menggunakan <b>TTE murni QR Code</b> untuk Pembina OSIM & Kepala Madrasah (otomatis terpasang saat diunduh).
+            </p>
+            <input id="set-ttd-kepsek" type="file" accept="image/*" class="hidden" />
+            <input id="set-ttd-pembina" type="file" accept="image/*" class="hidden" />
           </div>
           <button type="submit" class="w-full py-2.5 rounded-xl bg-teal-700 text-white text-xs font-bold hover:bg-teal-800">Simpan Pengaturan</button>
         </form>
@@ -404,27 +401,28 @@
               </p>
             </div>
 
-            <!-- Blok Tanda Tangan & QR Code -->
-            <div class="relative z-10 flex items-end justify-between px-4 pb-1">
-              <div class="text-center w-56">
+            <!-- Blok Tanda Tangan Elektronik (TTE Murni QR Code) -->
+            <div class="relative z-10 flex items-end justify-between px-8 pb-2">
+              <div class="text-center w-60">
                 <p class="text-[11px] text-slate-500 mb-0.5">&nbsp;</p>
-                <p class="text-xs text-slate-700 font-medium mb-1">Pembina OSIM,</p>
-                <div class="h-14 flex items-center justify-center">
-                  <img id="cert-ttd-pembina" crossorigin="anonymous" class="hidden max-h-14 object-contain" />
+                <p class="text-xs text-slate-700 font-medium mb-1">Disetujui secara elektronik oleh,<br><b>Pembina OSIM</b></p>
+                <div class="h-20 flex items-center justify-center">
+                  <!-- Placeholder kosong, QR Code ditempel langsung oleh jsPDF -->
                 </div>
                 <p id="cert-pembina" class="text-xs font-bold text-teal-950 border-t border-teal-800 pt-1"></p>
               </div>
 
-              <div class="text-center">
-                <div id="cert-qrcode" class="p-1.5 bg-white border-2 border-amber-400 rounded-xl shadow-sm inline-block"></div>
-                <p class="text-[9px] text-slate-400 mt-1 font-mono">Scan Verifikasi</p>
+              <div class="text-center pb-2">
+                <p class="text-[9px] text-slate-400 italic max-w-[180px] leading-tight">
+                  Dokumen ini sah dan terverifikasi secara elektronik melalui Portal OSIM MTsS Al-Muttaqiin.
+                </p>
               </div>
 
-              <div class="text-center w-56">
+              <div class="text-center w-60">
                 <p id="cert-tanggal" class="text-[11px] text-slate-600 font-medium mb-0.5"></p>
-                <p class="text-xs text-slate-700 font-medium mb-1">Kepala Madrasah,</p>
-                <div class="h-14 flex items-center justify-center">
-                  <img id="cert-ttd-kepsek" crossorigin="anonymous" class="hidden max-h-14 object-contain" />
+                <p class="text-xs text-slate-700 font-medium mb-1">Disahkan / ACC secara elektronik oleh,<br><b>Kepala Madrasah</b></p>
+                <div class="h-20 flex items-center justify-center">
+                  <!-- Placeholder kosong, QR Code ditempel langsung oleh jsPDF -->
                 </div>
                 <p id="cert-kepsek" class="text-xs font-bold text-teal-950 border-t border-teal-800 pt-1"></p>
               </div>
