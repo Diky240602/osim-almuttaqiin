@@ -27,8 +27,10 @@
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
 
   <style>
-    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    @import url('https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
     body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-serif-cert { font-family: 'Cinzel', serif; }
+    .font-name-cert { font-family: 'Playfair Display', serif; }
     .no-scrollbar::-webkit-scrollbar { display: none; }
     .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
   </style>
@@ -352,37 +354,79 @@
       </div>
     </main>
 
-    <!-- AREA RENDER SERTIFIKAT (TERSEMBUNYI / LANDSCAPE 900x636px UNTUK EXPORT PNG TAJAM) -->
+    <!-- AREA RENDER SERTIFIKAT ELEGAN (LANDSCAPE 900x636px) -->
     <div style="position: fixed; left: -9999px; top: 0;">
-      <div id="cert-render-area" style="width: 900px; height: 636px;" class="bg-white relative p-10 border-[12px] border-double border-teal-800 flex flex-col justify-between text-center">
-        <div class="space-y-1">
-          <img id="cert-logo" crossorigin="anonymous" class="hidden w-16 h-16 mx-auto mb-2 object-contain" />
-          <p id="cert-yayasan" class="text-xs font-bold uppercase tracking-widest text-teal-700"></p>
-          <p id="cert-madrasah" class="text-2xl font-extrabold text-slate-800 tracking-wide"></p>
-          <div class="w-32 h-1 bg-amber-500 mx-auto my-2 rounded"></div>
-          <h2 class="text-4xl font-extrabold tracking-widest text-teal-900 mt-4">SERTIFIKAT</h2>
-          <p class="text-xs uppercase tracking-widest text-slate-500">PENGHARGAAN & KEPENGURUSAN</p>
-        </div>
+      <div id="cert-render-area" style="width: 900px; height: 636px; background: linear-gradient(135deg, #fffdf7 0%, #ffffff 50%, #f4fbf9 100%);" class="relative p-6 flex flex-col justify-between overflow-hidden">
 
-        <div class="my-4">
-          <p class="text-sm text-slate-600">Diberikan dengan bangga kepada:</p>
-          <h3 id="cert-nama" class="text-4xl font-extrabold text-teal-900 my-2 border-b-2 border-slate-200 inline-block px-8 pb-1"></h3>
-          <p class="text-base font-bold text-amber-600 mt-2">Sebagai <span id="cert-jabatan"></span></p>
-          <p id="cert-periode" class="text-sm text-slate-600 mt-1"></p>
-          <p class="text-xs text-slate-500 max-w-lg mx-auto mt-3 leading-relaxed">Atas dedikasi, loyalitas, dan kontribusi aktif dalam menjalankan program kerja Organisasi Siswa Intra Madrasah (OSIM).</p>
-        </div>
+        <!-- Bingkai Ganda Emas & Hijau Tua -->
+        <div class="w-full h-full border-[6px] border-teal-900 p-2 relative flex flex-col justify-between">
+          <div class="w-full h-full border-[2px] border-amber-500 px-10 py-6 relative flex flex-col justify-between text-center">
 
-        <div class="flex items-end justify-between px-8 pb-2">
-          <div class="text-center w-52">
-            <p class="text-xs text-slate-600 mb-1">Pembina OSIM,</p>
-            <img id="cert-ttd-pembina" crossorigin="anonymous" class="hidden h-14 mx-auto object-contain" />
-            <p id="cert-pembina" class="text-xs font-bold text-slate-800 border-t border-slate-400 pt-1 mt-1"></p>
-          </div>
-          <div id="cert-qrcode" class="p-1.5 bg-white border border-slate-200 rounded-lg"></div>
-          <div class="text-center w-52">
-            <p class="text-xs text-slate-600 mb-1">Kepala Madrasah,</p>
-            <img id="cert-ttd-kepsek" crossorigin="anonymous" class="hidden h-14 mx-auto object-contain" />
-            <p id="cert-kepsek" class="text-xs font-bold text-slate-800 border-t border-slate-400 pt-1 mt-1"></p>
+            <!-- Ornamen Sudut Emas -->
+            <div class="absolute top-0 left-0 w-10 h-10 border-t-[5px] border-l-[5px] border-amber-500 -m-[2px]"></div>
+            <div class="absolute top-0 right-0 w-10 h-10 border-t-[5px] border-r-[5px] border-amber-500 -m-[2px]"></div>
+            <div class="absolute bottom-0 left-0 w-10 h-10 border-b-[5px] border-l-[5px] border-amber-500 -m-[2px]"></div>
+            <div class="absolute bottom-0 right-0 w-10 h-10 border-b-[5px] border-r-[5px] border-amber-500 -m-[2px]"></div>
+
+            <!-- Watermark Logo Transparan di Tengah -->
+            <img src="LOGO.jpeg" crossorigin="anonymous" class="absolute inset-0 m-auto w-72 h-72 object-contain opacity-[0.06] pointer-events-none" />
+
+            <!-- Header Sertifikat -->
+            <div class="relative z-10">
+              <div class="flex items-center justify-center gap-4 mb-2">
+                <img id="cert-logo" src="LOGO.jpeg" crossorigin="anonymous" class="w-16 h-16 object-contain" />
+                <div class="text-left">
+                  <p id="cert-yayasan" class="text-[11px] font-bold uppercase tracking-[0.2em] text-amber-700"></p>
+                  <p id="cert-madrasah" class="text-2xl font-extrabold text-teal-950 tracking-wide leading-tight"></p>
+                  <p class="text-[10px] text-slate-500">Jln. Masjid, Dusun PIR C III A, Desa PIR ADB Besitang, Langkat</p>
+                </div>
+              </div>
+              <div class="w-full h-[2px] bg-gradient-to-r from-transparent via-amber-500 to-transparent my-2"></div>
+              <h2 class="font-serif-cert text-5xl font-extrabold tracking-[0.18em] text-teal-900 mt-3">SERTIFIKAT</h2>
+              <p class="text-[11px] font-bold uppercase tracking-[0.35em] text-amber-600 mt-1">PENGHARGAAN & KEPENGURUSAN</p>
+              <p class="text-xs font-mono font-semibold text-slate-600 mt-2">
+                Nomor: <span id="cert-nomor" class="text-teal-900 font-bold"></span>
+              </p>
+            </div>
+
+            <!-- Isi Utama -->
+            <div class="relative z-10 my-2">
+              <p class="text-sm text-slate-600 italic font-name-cert">Dengan bangga diberikan kepada:</p>
+              <h3 id="cert-nama" class="font-name-cert text-4xl font-bold text-teal-950 my-2 inline-block px-10 pb-1.5 border-b-[2px] border-amber-400"></h3>
+              <p class="text-sm font-bold text-amber-700 mt-2 uppercase tracking-wider">Sebagai <span id="cert-jabatan"></span></p>
+              <p id="cert-periode" class="text-xs font-semibold text-teal-800 mt-1"></p>
+              <p class="text-xs text-slate-600 max-w-xl mx-auto mt-3 leading-relaxed">
+                Atas dedikasi, loyalitas, dan kontribusi aktif dalam menjalankan program kerja
+                <b>Organisasi Siswa Intra Madrasah (OSIM)</b> MTsS Al-Muttaqiin.
+              </p>
+            </div>
+
+            <!-- Blok Tanda Tangan & QR Code -->
+            <div class="relative z-10 flex items-end justify-between px-4 pb-1">
+              <div class="text-center w-56">
+                <p class="text-[11px] text-slate-500 mb-0.5">&nbsp;</p>
+                <p class="text-xs text-slate-700 font-medium mb-1">Pembina OSIM,</p>
+                <div class="h-14 flex items-center justify-center">
+                  <img id="cert-ttd-pembina" crossorigin="anonymous" class="hidden max-h-14 object-contain" />
+                </div>
+                <p id="cert-pembina" class="text-xs font-bold text-teal-950 border-t border-teal-800 pt-1"></p>
+              </div>
+
+              <div class="text-center">
+                <div id="cert-qrcode" class="p-1.5 bg-white border-2 border-amber-400 rounded-xl shadow-sm inline-block"></div>
+                <p class="text-[9px] text-slate-400 mt-1 font-mono">Scan Verifikasi</p>
+              </div>
+
+              <div class="text-center w-56">
+                <p id="cert-tanggal" class="text-[11px] text-slate-600 font-medium mb-0.5"></p>
+                <p class="text-xs text-slate-700 font-medium mb-1">Kepala Madrasah,</p>
+                <div class="h-14 flex items-center justify-center">
+                  <img id="cert-ttd-kepsek" crossorigin="anonymous" class="hidden max-h-14 object-contain" />
+                </div>
+                <p id="cert-kepsek" class="text-xs font-bold text-teal-950 border-t border-teal-800 pt-1"></p>
+              </div>
+            </div>
+
           </div>
         </div>
       </div>
