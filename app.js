@@ -545,11 +545,10 @@ async function loadMemberDashboard() {
     const fotoEl = document.getElementById('ekta-foto');
     if (u.foto_url) fotoEl.src = u.foto_url;
 
-    // Generate QR Code Verifikasi
+    // Generate QR Code Verifikasi (Format PNG langsung agar 100% muncul di PDF)
     const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
     const qrBox = document.getElementById('ekta-qrcode');
-    qrBox.innerHTML = '';
-    new QRCode(qrBox, { text: verifyUrl, width: 72, height: 72, colorDark: '#0f766e', colorLight: '#ffffff' });
+    qrBox.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=0f766e&data=${encodeURIComponent(verifyUrl)}" crossorigin="anonymous" style="width:72px;height:72px;display:block;" alt="QR Code" />`;
   } else {
     ktaSection.classList.add('opacity-50', 'pointer-events-none');
   }
@@ -631,28 +630,10 @@ function prepareCertificateCanvas() {
     document.getElementById('cert-ttd-pembina').classList.remove('hidden');
   }
 
+  // Generate QR Code Verifikasi (Format PNG langsung agar 100% muncul di PDF)
   const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
   const qrCert = document.getElementById('cert-qrcode');
-  qrCert.innerHTML = '';
-  new QRCode(qrCert, { text: verifyUrl, width: 64, height: 64, colorDark: '#134e4a', colorLight: '#ffffff' });
-}
-
-// --- HELPER: Ubah <canvas> QR Code menjadi <img> agar tidak hilang saat di-export ---
-function lockQRCodesAsImages(container) {
-  const canvases = container.querySelectorAll('canvas');
-  canvases.forEach(canvas => {
-    try {
-      const dataUrl = canvas.toDataURL('image/png');
-      const img = document.createElement('img');
-      img.src = dataUrl;
-      img.style.width = canvas.style.width || canvas.width + 'px';
-      img.style.height = canvas.style.height || canvas.height + 'px';
-      img.className = canvas.className;
-      canvas.parentNode.replaceChild(img, canvas);
-    } catch (e) {
-      console.warn('Gagal konversi QR canvas:', e);
-    }
-  });
+  qrCert.innerHTML = `<img src="https://api.qrserver.com/v1/create-qr-code/?size=150x150&color=134e4a&data=${encodeURIComponent(verifyUrl)}" crossorigin="anonymous" style="width:64px;height:64px;display:block;" alt="QR Code" />`;
 }
 
 // --- GENERATOR UNDUH PDF: SERTIFIKAT (A4 LANDSCAPE) ---
@@ -662,9 +643,7 @@ async function downloadCertAsPDF(filename = 'Sertifikat-OSIM.pdf') {
   showToast('Menyiapkan PDF Sertifikat...', 'info');
 
   try {
-    // Pastikan QR code sudah terkonversi jadi gambar solid
-    lockQRCodesAsImages(el);
-    await new Promise(r => setTimeout(r, 250));
+    await new Promise(r => setTimeout(r, 300));
 
     const canvas = await html2canvas(el, {
       scale: 2.5,
@@ -698,8 +677,7 @@ async function downloadEKTAAsPDF(filename = 'EKTA-OSIM.pdf') {
   showToast('Menyiapkan PDF E-KTA...', 'info');
 
   try {
-    lockQRCodesAsImages(el);
-    await new Promise(r => setTimeout(r, 200));
+    await new Promise(r => setTimeout(r, 300));
 
     const canvas = await html2canvas(el, {
       scale: 3,
