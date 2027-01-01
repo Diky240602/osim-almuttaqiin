@@ -676,19 +676,19 @@ async function downloadCertAsPDF(filename = 'Sertifikat-OSIM.pdf') {
     const pdfHeight = pdf.internal.pageSize.getHeight(); // 210 mm
     pdf.addImage(imgData, 'JPEG', 0, 0, pdfWidth, pdfHeight);
 
-    // Tempel 2 QR Code TTE langsung di atas nama pejabat
+    // Tempel 2 QR Code TTE tepat di tengah ruang kosong di atas nama pejabat
     if (qrDataUrl) {
-      const qrSize = 22; // 22x22 mm
-      const qrY = pdfHeight - 46;
+      const qrSize = 20; // ukuran 20x20 mm
+      const qrY = pdfHeight - 45; // pas di ruang kosong antara jabatan & garis nama
 
       // QR Code Kiri (Pembina OSIM)
-      const leftX = 52;
+      const leftX = 56;
       pdf.setFillColor(255, 255, 255);
       pdf.roundedRect(leftX - 1, qrY - 1, qrSize + 2, qrSize + 2, 1.5, 1.5, 'F');
       pdf.addImage(qrDataUrl, 'PNG', leftX, qrY, qrSize, qrSize);
 
       // QR Code Kanan (Kepala Madrasah)
-      const rightX = pdfWidth - 52 - qrSize;
+      const rightX = pdfWidth - 56 - qrSize;
       pdf.setFillColor(255, 255, 255);
       pdf.roundedRect(rightX - 1, qrY - 1, qrSize + 2, qrSize + 2, 1.5, 1.5, 'F');
       pdf.addImage(qrDataUrl, 'PNG', rightX, qrY, qrSize, qrSize);
