@@ -283,17 +283,26 @@ function renderAdminMembers(list) {
         <div>
           <p class="font-bold text-slate-800 text-sm">${m.nama_lengkap} <span class="text-xs font-normal text-slate-500">(${m.kelas || '-'})</span></p>
           <p class="text-xs text-teal-700 font-medium">${m.jabatan} • ${m.kategori_role} • ${m.osim_periods?.nama_periode || '-'}</p>
+          <p class="text-[11px] text-slate-500 font-mono mt-0.5">User: <b>${m.username}</b></p>
           <div class="flex gap-1.5 mt-1">
             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${m.status_verifikasi === 'AKTIF' ? 'bg-emerald-100 text-emerald-700' : m.status_verifikasi === 'PENDING' ? 'bg-amber-100 text-amber-700' : 'bg-rose-100 text-rose-700'}">${m.status_verifikasi}</span>
             ${m.acc_sertifikat_kepsek ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-sky-100 text-sky-700">ACC Kepsek</span>` : ''}
           </div>
         </div>
       </div>
-      <div class="flex items-center gap-2">
+      <div class="flex flex-wrap items-center gap-2">
         ${m.status_verifikasi !== 'AKTIF' ? `<button onclick="updateMemberStatus('${m.id}', 'AKTIF')" class="px-3 py-1.5 rounded-lg bg-emerald-600 text-white text-xs font-semibold hover:bg-emerald-700">ACC Aktif</button>` : `<button onclick="updateMemberStatus('${m.id}', 'NONAKTIF')" class="px-3 py-1.5 rounded-lg bg-amber-500 text-white text-xs font-semibold">Nonaktifkan</button>`}
+        <button onclick="resetMemberPin('${m.id}', '${m.nama_lengkap.replace(/'/g, "\\'")}')" class="px-3 py-1.5 rounded-lg bg-sky-50 text-sky-700 text-xs font-semibold hover:bg-sky-100">Reset PIN</button>
         <button onclick="deleteMember('${m.id}')" class="px-3 py-1.5 rounded-lg bg-rose-50 text-rose-600 text-xs font-semibold hover:bg-rose-100">Hapus</button>
       </div>
     </div>`).join('');
+}
+
+async function resetMemberPin(id, nama) {
+  if (!confirm(`Reset PIN login untuk ${nama} menjadi 123456?`)) return;
+  const { data, error } = await db.rpc('osim_reset_pin', { p_member_id: id, p_new_pin: '123456' });
+  if (error) return showToast(error.message, 'error');
+  showToast(data.message);
 }
 
 async function updateMemberStatus(id, status) {
