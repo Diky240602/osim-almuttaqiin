@@ -596,8 +596,23 @@ async function handleClaimCert(e) {
 function prepareCertificateCanvas() {
   const u = APP_STATE.user;
   const s = APP_STATE.settings || {};
+
+  // Format Tanggal Indonesia (Contoh: Besitang, 1 Januari 2027)
+  const tglTerbit = new Date().toLocaleDateString('id-ID', {
+    day: 'numeric',
+    month: 'long',
+    year: 'numeric'
+  });
+
+  // Format Nomor Sertifikat Otomatis dari kode unik anggota
+  const tahun = new Date().getFullYear();
+  const shortCode = (u.kode_unik || '001').split('-').pop();
+  const noSertifikat = `${shortCode}/OSIM-MTs/AM/${tahun}`;
+
   document.getElementById('cert-yayasan').textContent = s.yayasan || 'Yayasan Pendidikan Islam Al-Muttaqiin';
   document.getElementById('cert-madrasah').textContent = s.nama_madrasah || 'MTsS Al-Muttaqiin';
+  document.getElementById('cert-nomor').textContent = noSertifikat;
+  document.getElementById('cert-tanggal').textContent = `Besitang, ${tglTerbit}`;
   document.getElementById('cert-nama').textContent = u.nama_lengkap;
   document.getElementById('cert-jabatan').textContent = `${u.jabatan} (${u.kategori_role})`;
   document.getElementById('cert-periode').textContent = `Periode Kepengurusan ${u.nama_periode}`;
@@ -606,7 +621,6 @@ function prepareCertificateCanvas() {
 
   if (s.logo_url) {
     document.getElementById('cert-logo').src = s.logo_url;
-    document.getElementById('cert-logo').classList.remove('hidden');
   }
   if (s.ttd_kepsek_url) {
     document.getElementById('cert-ttd-kepsek').src = s.ttd_kepsek_url;
@@ -620,7 +634,7 @@ function prepareCertificateCanvas() {
   const verifyUrl = `${window.location.origin}${window.location.pathname}?verify=${u.kode_unik}`;
   const qrCert = document.getElementById('cert-qrcode');
   qrCert.innerHTML = '';
-  new QRCode(qrCert, { text: verifyUrl, width: 64, height: 64, colorDark: '#0f766e', colorLight: '#ffffff' });
+  new QRCode(qrCert, { text: verifyUrl, width: 64, height: 64, colorDark: '#134e4a', colorLight: '#ffffff' });
 }
 
 // --- GENERATOR UNDUH PNG (E-KTA & SERTIFIKAT) ---
